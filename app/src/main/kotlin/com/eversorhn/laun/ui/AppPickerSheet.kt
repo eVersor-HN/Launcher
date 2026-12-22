@@ -53,7 +53,8 @@ import com.eversorhn.laun.ui.theme.MonoFontFamily
  * Built for the fewest taps: for an empty tile ([singleTapAssigns]) one tap on an app assigns it
  * and closes. A long press starts a selection instead (folder mode) — from then on taps toggle and
  * DONE confirms. Editing an existing tile opens straight in selection mode with its apps checked.
- * The keyboard only comes up when the search field is tapped, so the list isn't half-hidden.
+ * The keyboard comes up only when the search field is tapped, so the list isn't half-hidden —
+ * unless [searchKeyboard] (Settings → CONTROLS → EMPTY TILE: SEARCH WITH KEYBOARD) opens it at once.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -62,6 +63,7 @@ fun AppPickerSheet(
     initiallySelected: Set<String>,
     immersiveEnabled: Boolean,
     singleTapAssigns: Boolean = initiallySelected.isEmpty(),
+    searchKeyboard: Boolean = false,
     onConfirm: (List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -108,7 +110,7 @@ fun AppPickerSheet(
                 }
             }
 
-            SearchField(query = query, onQueryChange = { query = it }, autoFocus = false, onSubmit = {
+            SearchField(query = query, onQueryChange = { query = it }, autoFocus = searchKeyboard, onSubmit = {
                 if (!selecting) filtered.firstOrNull()?.let { onConfirm(listOf(it.packageName)) }
             })
 
@@ -196,7 +198,8 @@ internal fun SearchField(query: String, onQueryChange: (String) -> Unit, autoFoc
             singleLine = true,
             textStyle = TextStyle(color = LaunColors.fg, fontFamily = MonoFontFamily, fontSize = 12.sp, letterSpacing = 0.6.sp),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(LaunColors.fg),
-            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Go),
+            // App names aren't words: no suggestions or autocorrect from the keyboard here.
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Go, autoCorrectEnabled = false),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = { onSubmit() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
         )

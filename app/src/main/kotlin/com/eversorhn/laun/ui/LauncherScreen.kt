@@ -800,6 +800,8 @@ fun LauncherScreen(
             apps = pickerPool,
             initiallySelected = currentSelection,
             immersiveEnabled = settings.immersiveEnabled,
+            // Only for an empty tile: editing an existing one stays a list to tick.
+            searchKeyboard = settings.emptyTileKeyboard && currentSelection.isEmpty(),
             onConfirm = { selected ->
                 scope.launch { prefs.setSlotApps(slot, selected) }
                 appPickerSlot = null
@@ -1019,6 +1021,8 @@ fun LauncherScreen(
             onMagnifyEffectChange = { scope.launch { prefs.setMagnifyEffect(it) } },
             searchAutoOpen = settings.searchAutoOpen,
             onSearchAutoOpenChange = { scope.launch { prefs.setSearchAutoOpen(it) } },
+            emptyTileKeyboard = settings.emptyTileKeyboard,
+            onEmptyTileKeyboardChange = { scope.launch { prefs.setEmptyTileKeyboard(it) } },
             ownPhoneScreen = settings.ownPhoneScreen,
             onOwnPhoneScreenChange = { scope.launch { prefs.setOwnPhoneScreen(it) } },
             phoneConfig = settings.phoneConfig,

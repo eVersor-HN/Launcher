@@ -47,6 +47,8 @@ data class LauncherSettings(
     val magnifyEffect: Int = 1,
     /** Search: open the app as soon as the typed text fits only one. */
     val searchAutoOpen: Boolean = true,
+    /** Tapping an empty tile opens the app picker with the search field focused and the keyboard up. */
+    val emptyTileKeyboard: Boolean = false,
     /** OWN PHONE SCREEN: the phone tile opens Launcher's own dial pad / favorites / recents. */
     val ownPhoneScreen: Boolean = true,
     /** PHONE screen look & feel (Settings → PHONE). */
@@ -262,6 +264,7 @@ class LauncherPrefs(private val context: Context) {
         val LABEL_SIZE_PERCENT = intPreferencesKey("label_size_percent")
         val MAGNIFY_EFFECT = intPreferencesKey("magnify_effect")
         val SEARCH_AUTO_OPEN = booleanPreferencesKey("search_auto_open")
+        val EMPTY_TILE_KEYBOARD = booleanPreferencesKey("empty_tile_keyboard")
         val OWN_PHONE_SCREEN = booleanPreferencesKey("own_phone_screen")
         val PHONE_LAYOUT = intPreferencesKey("phone_layout")
         val PHONE_KEY_EFFECT = intPreferencesKey("phone_key_effect")
@@ -350,6 +353,7 @@ class LauncherPrefs(private val context: Context) {
             labelSizePercent = (prefs[Keys.LABEL_SIZE_PERCENT] ?: 100).coerceIn(70, 160),
             magnifyEffect = (prefs[Keys.MAGNIFY_EFFECT] ?: 1).let { if (it in MAGNIFY_EFFECTS.indices) it else 1 },
             searchAutoOpen = prefs[Keys.SEARCH_AUTO_OPEN] ?: true,
+            emptyTileKeyboard = prefs[Keys.EMPTY_TILE_KEYBOARD] ?: false,
             ownPhoneScreen = prefs[Keys.OWN_PHONE_SCREEN] ?: true,
             callUsePhoto = prefs[Keys.CALL_USE_PHOTO] ?: true,
             callDefaultEffect = prefs[Keys.CALL_DEFAULT_EFFECT] ?: 0,
@@ -555,6 +559,10 @@ class LauncherPrefs(private val context: Context) {
         context.dataStore.edit { it[Keys.SEARCH_AUTO_OPEN] = on }
     }
 
+    suspend fun setEmptyTileKeyboard(on: Boolean) {
+        context.dataStore.edit { it[Keys.EMPTY_TILE_KEYBOARD] = on }
+    }
+
     suspend fun setOwnPhoneScreen(on: Boolean) {
         context.dataStore.edit { it[Keys.OWN_PHONE_SCREEN] = on }
     }
@@ -688,6 +696,7 @@ class LauncherPrefs(private val context: Context) {
             prefs[Keys.LABEL_SIZE_PERCENT] = d.labelSizePercent
             prefs[Keys.MAGNIFY_EFFECT] = d.magnifyEffect
             prefs[Keys.SEARCH_AUTO_OPEN] = d.searchAutoOpen
+            prefs[Keys.EMPTY_TILE_KEYBOARD] = d.emptyTileKeyboard
             prefs[Keys.OWN_PHONE_SCREEN] = d.ownPhoneScreen
             prefs[Keys.ANIMATION_FPS] = d.animationFps
             prefs[Keys.REVEAL_ANIMATION] = d.revealAnimation

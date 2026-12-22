@@ -177,6 +177,8 @@ fun SettingsSheet(
     onMagnifyEffectChange: (Int) -> Unit,
     searchAutoOpen: Boolean,
     onSearchAutoOpenChange: (Boolean) -> Unit,
+    emptyTileKeyboard: Boolean = false,
+    onEmptyTileKeyboardChange: (Boolean) -> Unit = {},
     ownPhoneScreen: Boolean,
     onOwnPhoneScreenChange: (Boolean) -> Unit,
     phoneConfig: PhoneConfig,
@@ -611,6 +613,7 @@ fun SettingsSheet(
                     }
                 }
                 ToggleRow(label = "SEARCH: OPEN UNIQUE MATCH", checked = searchAutoOpen, onCheckedChange = onSearchAutoOpenChange)
+                ToggleRow(label = "EMPTY TILE: SEARCH WITH KEYBOARD", checked = emptyTileKeyboard, onCheckedChange = onEmptyTileKeyboardChange)
                 ToggleRow(label = "DOUBLE TAP TO LOCK", checked = doubleTapLock, onCheckedChange = onDoubleTapLockChange)
                 ToggleRow(label = "ALWAYS SHOW GRID", checked = alwaysShowGrid, onCheckedChange = onAlwaysShowGridChange)
                 ToggleRow(label = "NOTIFICATION DOTS", checked = notificationDots, onCheckedChange = onNotificationDotsChange)
@@ -1330,7 +1333,7 @@ private val SETTINGS_INDEX = listOf(
     "SHOW STATUS BAR" to "STATUS BAR", "CLOCK · DATE · MILLISECONDS" to "STATUS BAR", "BATTERY · BATTERY %" to "STATUS BAR",
     "SIGNAL · WIFI · BLUETOOTH" to "STATUS BAR", "STANDBY / ACTIVE · CURSOR" to "STATUS BAR", "OWN TEXT" to "STATUS BAR",
     "NOTIFICATIONS AS TICKER" to "STATUS BAR", "STATUS BAR COLOR" to "STATUS BAR", "STATUS BAR SIZE" to "STATUS BAR",
-    "MAGNIFY UNDER FINGER" to "CONTROLS", "MAGNIFY EFFECT" to "CONTROLS", "SEARCH: OPEN UNIQUE MATCH" to "CONTROLS",
+    "MAGNIFY UNDER FINGER" to "CONTROLS", "MAGNIFY EFFECT" to "CONTROLS", "SEARCH: OPEN UNIQUE MATCH" to "CONTROLS", "EMPTY TILE: SEARCH WITH KEYBOARD" to "CONTROLS",
     "DOUBLE TAP TO LOCK" to "CONTROLS", "ALWAYS SHOW GRID" to "CONTROLS", "NOTIFICATION DOTS" to "CONTROLS",
     "BOOT EFFECT WHEN OPENING AN APP" to "CONTROLS", "UI SOUND · CLICK SOUNDS" to "CONTROLS", "TILE MENU DELAY · SETTINGS DELAY" to "CONTROLS",
     "OWN PHONE SCREEN · DIALER" to "PHONE", "PHONE COLOR · KEYPAD · KEY SIZE" to "PHONE", "KEY EFFECT · KEY SOUND" to "PHONE",
