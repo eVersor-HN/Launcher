@@ -13,6 +13,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -37,7 +42,7 @@ fun FolderSheet(
         Column(
             modifier = Modifier
                 .widthIn(max = 300.dp)
-                .heightIn(max = 420.dp)
+                .heightIn(max = 440.dp)
                 .background(LaunColors.bg2)
                 .border(1.dp, LaunColors.border)
                 .padding(vertical = 16.dp)
@@ -50,7 +55,26 @@ fun FolderSheet(
                 letterSpacing = 1.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
             )
-            LazyColumn {
+            // More apps than fit: a fade at the cut edge shows the list goes on (a full row used to
+            // end exactly at the bottom, so nothing hinted that the folder held more).
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            LazyColumn(
+                state = listState,
+                // 7½ rows (one row ≈ 49 dp): with more apps the 8th row is cut in half, so it's
+                // clear at a glance that the list scrolls.
+                modifier = Modifier.heightIn(max = 368.dp).drawWithContent {
+                    drawContent()
+                    val fade = 40.dp.toPx()
+                    if (listState.canScrollForward) drawRect(
+                        Brush.verticalGradient(listOf(Color.Transparent, LaunColors.bg2), startY = size.height - fade, endY = size.height),
+                        topLeft = Offset(0f, size.height - fade), size = Size(size.width, fade)
+                    )
+                    if (listState.canScrollBackward) drawRect(
+                        Brush.verticalGradient(listOf(LaunColors.bg2, Color.Transparent), startY = 0f, endY = fade),
+                        size = Size(size.width, fade)
+                    )
+                }
+            ) {
                 items(apps, key = { it.packageName }) { app ->
                     Column(
                         modifier = Modifier

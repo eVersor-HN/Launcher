@@ -350,7 +350,7 @@ fun SettingsSheet(
 
         // Fixed head: search, PEEK and UNDO stay in reach while the list scrolls.
         Column(modifier = Modifier.padding(horizontal = 20.dp).graphicsLayer { alpha = if (peek) 0.35f else 1f }) {
-            // Search + PEEK, and UNDO while the last change can still be taken back.
+            // Search, PEEK and UNDO (active while the last change can still be taken back).
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Row(modifier = Modifier.weight(1f).border(1.dp, LaunColors.border).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("⌕", color = LaunColors.dim, fontSize = 12.sp, modifier = Modifier.padding(end = 8.dp))
@@ -370,8 +370,15 @@ fun SettingsSheet(
                         awaitEachGesture { awaitFirstDown(); peek = true; waitForUpOrCancellation(); peek = false }
                     }.padding(vertical = 8.dp, horizontal = 4.dp)
                 )
+                // UNDO keeps a fixed place in this row: as its own line it pushed the whole list down
+                // when it appeared (and back up 5 s later), so the next tap landed on the wrong row.
+                Text(
+                    "↶ UNDO", color = if (undoAvailable) LaunColors.fg else LaunColors.dim2, fontFamily = MonoFontFamily, fontSize = 10.sp, letterSpacing = 1.sp,
+                    modifier = Modifier.padding(start = 6.dp)
+                        .then(if (undoAvailable) Modifier.clickable(onClick = onUndo) else Modifier)
+                        .padding(vertical = 8.dp, horizontal = 4.dp)
+                )
             }
-            if (undoAvailable) LinkRow(text = "↶ UNDO LAST CHANGE", onClick = onUndo, topPadding = 8.dp)
         }
         Column(
             modifier = Modifier
