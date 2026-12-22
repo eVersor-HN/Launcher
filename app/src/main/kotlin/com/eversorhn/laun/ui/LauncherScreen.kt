@@ -494,7 +494,24 @@ fun LauncherScreen(
     )
     // Launcher's live wallpaper is Android's wallpaper: it shows through this (then transparent)
     // screen, so the scene isn't drawn a second time here — see WallpaperBridge.
-    val throughWallpaper = WallpaperBridge.liveWallpaperActive && settings.backgroundAnimation >= 0
+    // Safety net: if the wallpaper doesn't come on screen within 1.5 s of the home screen
+    // appearing, Android has dropped it — draw the scene here again until it is back.
+    var wallpaperStalled by remember { mutableStateOf(false) }
+    var homeStarted by remember { mutableStateOf(false) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) { homeStarted = true; wallpaperStalled = false }
+            if (event == Lifecycle.Event.ON_STOP) homeStarted = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val wallpaperOnScreen = WallpaperBridge.visibleEngines > 0
+    LaunchedEffect(homeStarted, wallpaperOnScreen, WallpaperBridge.liveWallpaperActive) {
+        if (wallpaperOnScreen) wallpaperStalled = false
+        else if (homeStarted && WallpaperBridge.liveWallpaperActive) { kotlinx.coroutines.delay(1500); wallpaperStalled = true }
+    }
+    val throughWallpaper = WallpaperBridge.liveWallpaperActive && !wallpaperStalled && settings.backgroundAnimation >= 0
     // Slider values not yet saved: the wallpaper follows them while they are dragged.
     androidx.compose.runtime.SideEffect {
         WallpaperBridge.previewOpacity = liveBackgroundOpacity.takeIf { it != settings.backgroundOpacity }

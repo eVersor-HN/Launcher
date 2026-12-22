@@ -73,6 +73,7 @@ class LauncherLiveWallpaper : WallpaperService() {
         }
 
         override fun onVisibilityChanged(isVisible: Boolean) {
+            if (isVisible != visible) WallpaperBridge.visibleEngines += if (isVisible) 1 else -1
             visible = isVisible
             android.os.Handler(thread.looper).post {
                 choreographer?.removeFrameCallback(frame)
@@ -81,12 +82,14 @@ class LauncherLiveWallpaper : WallpaperService() {
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+            if (visible) WallpaperBridge.visibleEngines--
             visible = false
             android.os.Handler(thread.looper).post { choreographer?.removeFrameCallback(frame) }
             super.onSurfaceDestroyed(holder)
         }
 
         override fun onDestroy() {
+            if (visible) WallpaperBridge.visibleEngines--
             visible = false
             scope.cancel()
             thread.quitSafely()

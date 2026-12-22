@@ -2,6 +2,7 @@ package com.eversorhn.laun.ui
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
@@ -17,6 +18,11 @@ import androidx.compose.runtime.setValue
 object WallpaperBridge {
     /** True while Launcher's live wallpaper is Android's home wallpaper. */
     var liveWallpaperActive by mutableStateOf(false)
+
+    /** Wallpaper engines of this process currently on screen. If none shows up shortly after the
+     *  home screen appears, Android has dropped the wallpaper (seen after an app update) and the
+     *  home screen draws the scene itself again instead of showing black — see LauncherScreen. */
+    var visibleEngines by mutableIntStateOf(0)
 
     /** Slider values while they are dragged in Settings (not yet saved) — the wallpaper reads
      *  them so the background follows the finger. Null = use the saved settings. */
