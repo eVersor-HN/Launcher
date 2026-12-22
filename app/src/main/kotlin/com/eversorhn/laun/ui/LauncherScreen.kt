@@ -468,6 +468,7 @@ fun LauncherScreen(
     DisposableEffect(Unit) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
+                WallpaperBridge.refresh(ctx)
                 if (showWallpaperNow) {
                     reloadScope.launch { wallpaperBitmap = loadWallpaperBitmap(context) }
                 }
@@ -490,13 +491,25 @@ fun LauncherScreen(
         animationSpec = androidx.compose.animation.core.tween(350),
         label = "backgroundDim"
     )
+    // Launcher's live wallpaper is Android's wallpaper: it shows through this (then transparent)
+    // screen, so the scene isn't drawn a second time here — see WallpaperBridge.
+    val throughWallpaper = WallpaperBridge.liveWallpaperActive && settings.backgroundAnimation >= 0
+    // Slider values not yet saved: the wallpaper follows them while they are dragged.
+    androidx.compose.runtime.SideEffect {
+        WallpaperBridge.previewOpacity = liveBackgroundOpacity.takeIf { it != settings.backgroundOpacity }
+        WallpaperBridge.previewIntensity = liveBackgroundIntensity.takeIf { it != settings.backgroundIntensity }
+        WallpaperBridge.previewEffectSize = liveBackgroundEffectSize.takeIf { it != settings.backgroundEffectSize }
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LaunColors.bg)
+            .then(if (throughWallpaper) Modifier else Modifier.background(LaunColors.bg))
     ) {
         val backgroundOpacityFraction = liveBackgroundOpacity / 100f * backgroundDim
-        if (settings.backgroundAnimation >= 0) {
+        if (throughWallpaper) {
+            // The wallpaper already draws at its own opacity; only the open grid's dim is added here.
+            if (backgroundDim < 1f) Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 1f - backgroundDim)))
+        } else if (settings.backgroundAnimation >= 0) {
             val wallpaperTint = settings.backgroundColor
                 ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
                 ?: if (settings.nightShift) rememberNightShiftTint() else Color.White

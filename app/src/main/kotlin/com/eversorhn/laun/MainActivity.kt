@@ -83,8 +83,12 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             LauncherTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
+                // Transparent: LauncherScreen paints its own background, or lets the live wallpaper through.
+                Surface(modifier = Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
                     val settings by prefs.settings.collectAsState(initial = LauncherSettings())
+                    val throughWallpaper = com.eversorhn.laun.ui.WallpaperBridge.liveWallpaperActive && settings.backgroundAnimation >= 0
+
+                    LaunchedEffect(throughWallpaper) { applyShowWallpaper(throughWallpaper) }
 
                     LaunchedEffect(settings.immersiveEnabled) {
                         applyImmersiveMode(settings.immersiveEnabled)
@@ -99,6 +103,29 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        com.eversorhn.laun.ui.WallpaperBridge.refresh(this)
+        com.eversorhn.laun.ui.WallpaperBridge.homeVisible = true
+    }
+
+    override fun onStop() {
+        com.eversorhn.laun.ui.WallpaperBridge.homeVisible = false
+        super.onStop()
+    }
+
+    /** Launcher's live wallpaper is Android's wallpaper: show it through the window instead of
+     *  drawing a second copy of the scene (see WallpaperBridge). Otherwise a plain black window. */
+    private fun applyShowWallpaper(show: Boolean) {
+        if (show) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK))
         }
     }
 

@@ -27,7 +27,8 @@ import kotlinx.coroutines.launch
  * in Launcher changes the lock screen too. On the lock screen it adds a terminal line (the status
  * bar's OWN TEXT, or "LOCKED") when LOCK SCREEN LINE is on.
  *
- * Drawn on its own thread, at most 30 fps on the lock screen and only while visible.
+ * Drawn on its own thread, at most 30 fps on the lock screen and only while visible. While
+ * Launcher's home screen is in front it shows through it (see [WallpaperBridge]).
  */
 class LauncherLiveWallpaper : WallpaperService() {
     override fun onCreateEngine(): Engine = SceneEngine()
@@ -52,7 +53,9 @@ class LauncherLiveWallpaper : WallpaperService() {
         private val frame = object : Choreographer.FrameCallback {
             override fun doFrame(frameTimeNanos: Long) {
                 if (!visible) return
-                val minNs = 1_000_000_000L / settings.animationFps.coerceIn(15, 30)
+                // Behind the home screen: the home screen's FRAME RATE; on the lock screen at most 30 fps.
+                val fps = if (WallpaperBridge.homeVisible) settings.animationFps.coerceIn(15, 144) else settings.animationFps.coerceIn(15, 30)
+                val minNs = 1_000_000_000L / fps
                 if (lastFrameNs == 0L || frameTimeNanos - lastFrameNs >= minNs * 9 / 10) {
                     if (lastFrameNs != 0L) elapsedMs = (elapsedMs + minOf(frameTimeNanos - lastFrameNs, 100_000_000L) / 1e6) % 4_194_304.0
                     lastFrameNs = frameTimeNanos
@@ -103,9 +106,12 @@ class LauncherLiveWallpaper : WallpaperService() {
                 val w = holder.surfaceFrame.width().toFloat()
                 val h = holder.surfaceFrame.height().toFloat()
                 val density = Density(applicationContext)
-                canvas.saveLayerAlpha(0f, 0f, w, h, (s.backgroundOpacity.coerceIn(0, 100) * 255 / 100))
+                val opacity = WallpaperBridge.previewOpacity ?: s.backgroundOpacity
+                val intensity = WallpaperBridge.previewIntensity ?: s.backgroundIntensity
+                val effectSize = WallpaperBridge.previewEffectSize ?: s.backgroundEffectSize
+                canvas.saveLayerAlpha(0f, 0f, w, h, (opacity.coerceIn(0, 100) * 255 / 100))
                 drawScope.draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas), Size(w, h)) {
-                    drawBackgroundScene(kind, state, elapsedMs.toFloat(), s.backgroundIntensity / 100f, s.backgroundEffectSize / 100f, tint, textMeasurer)
+                    drawBackgroundScene(kind, state, elapsedMs.toFloat(), intensity / 100f, effectSize / 100f, tint, textMeasurer)
                 }
                 canvas.restore()
                 if (s.lockScreenLine && getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true) {
