@@ -530,8 +530,9 @@ fun LauncherScreen(
     ) {
         val backgroundOpacityFraction = liveBackgroundOpacity / 100f * backgroundDim
         if (throughWallpaper) {
-            // The wallpaper already draws at its own opacity; only the open grid's dim is added here.
-            if (backgroundDim < 1f) Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 1f - backgroundDim)))
+            // The wallpaper draws at its own opacity and dims itself while the grid is open — no
+            // full-screen layer over it here (that cost more than drawing the scene in-app did).
+            androidx.compose.runtime.SideEffect { WallpaperBridge.homeDim = backgroundDim }
         } else if (settings.backgroundAnimation >= 0) {
             val wallpaperTint = settings.backgroundColor
                 ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }

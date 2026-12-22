@@ -112,7 +112,8 @@ class LauncherLiveWallpaper : WallpaperService() {
                 val opacity = WallpaperBridge.previewOpacity ?: s.backgroundOpacity
                 val intensity = WallpaperBridge.previewIntensity ?: s.backgroundIntensity
                 val effectSize = WallpaperBridge.previewEffectSize ?: s.backgroundEffectSize
-                canvas.saveLayerAlpha(0f, 0f, w, h, (opacity.coerceIn(0, 100) * 255 / 100))
+                val dim = if (WallpaperBridge.homeVisible) WallpaperBridge.homeDim.coerceIn(0f, 1f) else 1f
+                canvas.saveLayerAlpha(0f, 0f, w, h, (opacity.coerceIn(0, 100) * 255 / 100 * dim).toInt())
                 drawScope.draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas), Size(w, h)) {
                     drawBackgroundScene(kind, state, elapsedMs.toFloat(), intensity / 100f, effectSize / 100f, tint, textMeasurer)
                 }
