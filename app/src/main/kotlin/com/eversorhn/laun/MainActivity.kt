@@ -121,10 +121,14 @@ class MainActivity : ComponentActivity() {
      *  drawing a second copy of the scene (see WallpaperBridge). Otherwise a plain black window. */
     private fun applyShowWallpaper(show: Boolean) {
         if (show) {
+            // TRANSLUCENT, or the surface stays opaque: never cleared between frames (old frames
+            // smear into new ones) and the wallpaper behind it never shows.
+            window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         } else {
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+            window.setFormat(android.graphics.PixelFormat.OPAQUE)
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK))
         }
     }

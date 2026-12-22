@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -503,7 +504,12 @@ fun LauncherScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (throughWallpaper) Modifier else Modifier.background(LaunColors.bg))
+            // Over the wallpaper: explicitly clear every redrawn area to transparent first —
+            // this device doesn't, so a changed area (clock, status text) smeared over its old frame.
+            .then(
+                if (throughWallpaper) Modifier.drawBehind { drawRect(Color.Transparent, blendMode = androidx.compose.ui.graphics.BlendMode.Clear) }
+                else Modifier.background(LaunColors.bg)
+            )
     ) {
         val backgroundOpacityFraction = liveBackgroundOpacity / 100f * backgroundDim
         if (throughWallpaper) {
