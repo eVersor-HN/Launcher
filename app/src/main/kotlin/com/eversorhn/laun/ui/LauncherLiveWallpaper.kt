@@ -53,6 +53,12 @@ class LauncherLiveWallpaper : WallpaperService() {
         private val frame = object : Choreographer.FrameCallback {
             override fun doFrame(frameTimeNanos: Long) {
                 if (!visible) return
+                // Hidden behind Launcher's opaque PHONE screen: check back 4× a second, draw nothing.
+                if (WallpaperBridge.homeVisible && WallpaperBridge.homeCovered) {
+                    lastFrameNs = 0L
+                    choreographer?.postFrameCallbackDelayed(this, 250L)
+                    return
+                }
                 // Behind the home screen: the home screen's FRAME RATE; on the lock screen at most 30 fps.
                 val fps = if (WallpaperBridge.homeVisible) settings.animationFps.coerceIn(15, 144) else settings.animationFps.coerceIn(15, 30)
                 val minNs = 1_000_000_000L / fps

@@ -344,7 +344,9 @@ fun LauncherScreen(
     var stableSnapshot by remember { mutableStateOf<String?>(null) }
     fun openApp(app: com.eversorhn.laun.data.AppInfo) {
         uiClick()
-        if (settings.ownPhoneScreen && app.realPackage in dialerPackages) phoneApp = app
+        // The grid closes behind the PHONE screen: hidden there, its tile effects kept redrawing
+        // at full frame rate for nothing (and it was closed on return anyway).
+        if (settings.ownPhoneScreen && app.realPackage in dialerPackages) { phoneApp = app; manualOpen = false }
         else if (settings.launchEffect) {
             val col = settings.tileColors[app.packageName]?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: LaunColors.fg
             launching = app to col
@@ -811,6 +813,7 @@ fun LauncherScreen(
     // app). Filtered against the live installed set so an uninstalled-but-still-hidden package
     // never shows up as a ghost row in the HIDDEN APPS list either.
 
+    androidx.compose.runtime.SideEffect { WallpaperBridge.homeCovered = phoneApp != null }
     phoneApp?.let { app ->
         PhoneScreen(
             immersiveEnabled = settings.immersiveEnabled,

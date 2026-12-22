@@ -33,6 +33,10 @@ object WallpaperBridge {
     /** 0..1 — extra dim while the tile grid is open (the home screen used to draw this itself). */
     @Volatile var homeDim = 1f
 
+    /** True while an opaque screen of Launcher's own (the PHONE screen) covers the home screen:
+     *  the wallpaper behind it can't be seen, so it pauses instead of drawing for nobody. */
+    @Volatile var homeCovered = false
+
     /** True while the home screen is in front — the wallpaper may then run at the full FRAME RATE. */
     @Volatile var homeVisible = false
 
